@@ -1,0 +1,73 @@
+@base = http://localhost:5112
+@parentId = 22222222-2222-4222-8222-222222222101
+@childId = 22222222-2222-4222-8222-222222222201
+
+### Список справочника
+GET {{base}}/api/classrooms
+
+### Создать запись справочника. Скопируйте id из ответа в parentId выше
+POST {{base}}/api/classrooms
+Content-Type: application/json
+
+{
+  "code": "C-201",
+  "name": "Кабинет проектирования",
+  "building": "Корпус В",
+  "capacity": 30
+}
+
+### Посмотреть запись справочника
+GET {{base}}/api/classrooms/{{parentId}}
+
+### Найти запись предметного реестра
+GET {{base}}/api/resources?q=EQ-120
+
+### Создать запись предметного реестра. Скопируйте id из ответа в childId выше
+POST {{base}}/api/resources
+Content-Type: application/json
+
+{
+  "inventoryCode": "EQ-DEMO-1",
+  "name": "Проектор для кабинета",
+  "category": "Equipment",
+  "quantity": 2,
+  "state": "Available",
+  "licenseUntil": null,
+  "notes": "Учебная заявка",
+  "classroomId": "{{parentId}}"
+}
+
+### Открыть карточку
+GET {{base}}/api/resources/{{childId}}
+
+### Изменить запись
+PUT {{base}}/api/resources/{{childId}}
+Content-Type: application/json
+
+{
+  "inventoryCode": "EQ-DEMO-1",
+  "name": "Проектор для кабинета",
+  "category": "Equipment",
+  "quantity": 3,
+  "state": "Maintenance",
+  "licenseUntil": null,
+  "notes": "Учебная заявка",
+  "classroomId": "{{parentId}}"
+}
+
+### Изменить запись справочника
+PUT {{base}}/api/classrooms/{{parentId}}
+Content-Type: application/json
+
+{
+  "code": "C-201",
+  "name": "Кабинет проектирования",
+  "building": "Корпус В",
+  "capacity": 34
+}
+
+### Удалить запись реестра. Используйте id созданной записи
+DELETE {{base}}/api/resources/{{childId}}
+
+### Удалить запись справочника. Используйте id созданной записи
+DELETE {{base}}/api/classrooms/{{parentId}}

@@ -1,0 +1,98 @@
+@page "/"
+@inject CatalogClient Client
+
+<PageTitle>Реестр ресурсов</PageTitle>
+
+<Catalog TInput="ResourceInput" TView="ResourceView"
+         Resource="resources" Title="Реестр ресурсов"
+         Description="Оборудование, мебель и программное обеспечение по аудиториям."
+         AddLabel="Зарегистрировать ресурс" SearchHint="Наименование, код, аудитория"
+         ItemId="item => item.Id" ItemName="item => item.Name" ToInput="item => item.ToInput()" PrepareEditor="LoadReferencesAsync">
+    <Headers>
+        <th scope="col">Наименование</th>
+        <th scope="col">Код</th>
+        <th scope="col">Категория</th>
+        <th scope="col">Аудитория</th>
+        <th scope="col">Кол-во</th>
+        <th scope="col">Состояние</th>
+    </Headers>
+    <Row Context="item">
+        <td><strong>@item.Name</strong></td>
+        <td class="code">@item.InventoryCode</td>
+        <td><span class="status @item.Category.ToString().ToLowerInvariant()">@item.Category.Text()</span></td>
+        <td class="code">@item.ClassroomCode</td>
+        <td>@item.Quantity</td>
+        <td><span class="status @item.State.ToString().ToLowerInvariant()">@item.State.Text()</span></td>
+    </Row>
+    <Details Context="item">
+        <dl class="facts">
+            <div><dt>Инвентарный код</dt><dd>@item.InventoryCode</dd></div>
+            <div><dt>Категория</dt><dd>@item.Category.Text()</dd></div>
+            <div><dt>Количество единиц или лицензий</dt><dd>@item.Quantity</dd></div>
+            <div><dt>Состояние</dt><dd>@item.State.Text()</dd></div>
+            @if (item.Category == ResourceCategory.Software)
+            {
+                <div><dt>Лицензия действует до</dt><dd>@(item.LicenseUntil?.ToString("dd.MM.yyyy") ?? "Без указанного срока")</dd></div>
+            }
+            <div><dt>Примечание</dt><dd>@(string.IsNullOrEmpty(item.Notes) ? "—" : item.Notes)</dd></div>
+            <div><dt>Аудитория</dt><dd>@item.ClassroomCode</dd></div>
+        </dl>
+    </Details>
+    <Editor Context="input">
+        <label><span>Инвентарный код</span>
+            <InputText @bind-Value="input.InventoryCode" maxlength="24" />
+        </label>
+        <label><span>Наименование</span>
+            <InputText @bind-Value="input.Name" maxlength="140" />
+        </label>
+        <label><span>Категория</span>
+            <InputSelect TValue="ResourceCategory" @bind-Value="input.Category" @bind-Value:after="() => ClearLicense(input)">
+                @foreach (var value in Enum.GetValues<ResourceCategory>())
+                {
+                    <option value="@value">@value.Text()</option>
+                }
+            </InputSelect>
+        </label>
+        <label><span>Количество единиц или лицензий</span>
+            <InputNumber @bind-Value="input.Quantity" />
+        </label>
+        <label><span>Состояние</span>
+            <InputSelect TValue="ResourceState" @bind-Value="input.State">
+                @foreach (var value in Enum.GetValues<ResourceState>())
+                {
+                    <option value="@value">@value.Text()</option>
+                }
+            </InputSelect>
+        </label>
+        @if (input.Category == ResourceCategory.Software)
+        {
+            <label><span>Лицензия действует до</span>
+                <InputDate TValue="DateOnly?" @bind-Value="input.LicenseUntil" />
+            </label>
+        }
+        <label class="wide"><span>Примечание</span>
+            <InputTextArea @bind-Value="input.Notes" maxlength="240" rows="3" />
+        </label>
+        <label><span>Аудитория</span>
+            <InputSelect TValue="Guid" @bind-Value="input.ClassroomId">
+                <option value="@Guid.Empty">Выберите значение</option>
+                @foreach (var entry in references)
+                {
+                    <option value="@entry.Id">@entry.Code — @entry.Name</option>
+                }
+            </InputSelect>
+        </label>
+    </Editor>
+</Catalog>
+
+@code {
+    private IReadOnlyList<ClassroomView> references = [];
+
+    private async Task LoadReferencesAsync() => references = await Client.ListAsync<ClassroomView>("classrooms");
+
+    private static void ClearLicense(ResourceInput input)
+    {
+        if (input.Category != ResourceCategory.Software)
+            input.LicenseUntil = null;
+    }
+}

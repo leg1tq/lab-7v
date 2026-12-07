@@ -1,0 +1,43 @@
+@page "/classrooms"
+
+<PageTitle>Аудитории</PageTitle>
+
+<Catalog TInput="ClassroomInput" TView="ClassroomView"
+         Resource="classrooms" Title="Аудитории"
+         Description="Справочник помещений, корпусов и учебных мест."
+         AddLabel="Добавить аудиторию" SearchHint="Шифр, название, корпус"
+         ItemId="item => item.Id" ItemName="item => item.Name" ToInput="item => item.ToInput()">
+    <Headers>
+        <th scope="col">Шифр аудитории</th>
+        <th scope="col">Наименование</th>
+        <th scope="col">Корпус</th>
+        <th scope="col">Количество мест</th>
+    </Headers>
+    <Row Context="item">
+        <td class="code"><strong>@item.Code</strong></td>
+        <td>@item.Name</td>
+        <td>@item.Building</td>
+        <td>@item.Capacity</td>
+    </Row>
+    <Details Context="item">
+        <dl class="facts">
+            <div><dt>Шифр аудитории</dt><dd>@item.Code</dd></div>
+            <div><dt>Корпус</dt><dd>@item.Building</dd></div>
+            <div><dt>Количество мест</dt><dd>@item.Capacity</dd></div>
+        </dl>
+    </Details>
+    <Editor Context="input">
+        <label><span>Шифр аудитории</span>
+            <InputText @bind-Value="input.Code" maxlength="24" />
+        </label>
+        <label><span>Назначение или название</span>
+            <InputText @bind-Value="input.Name" maxlength="120" />
+        </label>
+        <label><span>Корпус</span>
+            <InputText @bind-Value="input.Building" maxlength="80" />
+        </label>
+        <label><span>Количество мест</span>
+            <InputNumber @bind-Value="input.Capacity" />
+        </label>
+    </Editor>
+</Catalog>

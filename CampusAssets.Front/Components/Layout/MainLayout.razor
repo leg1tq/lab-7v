@@ -1,0 +1,16 @@
+@inherits LayoutComponentBase
+
+<div class="shell">
+    <header class="masthead">
+        <div class="masthead-inner">
+            <a class="wordmark" href="/">Оснащение кампуса</a>
+            <nav aria-label="Основное меню">
+                <NavLink href="/" Match="NavLinkMatch.All">Ресурсы</NavLink>
+                <NavLink href="/classrooms">Аудитории</NavLink>
+            </nav>
+        </div>
+    </header>
+    <main class="content">
+        @Body
+    </main>
+</div>
